@@ -227,7 +227,7 @@ def create_debt_payoff_plan(debts: list[dict], extra_monthly: float = 0.0) -> di
 
         while any(d["balance"] > 0 for d in debts_copy):
             month += 1
-            if month > 600:          # 50-year safety cap
+            if month > 600:
                 break
 
             freed_extra = 0.0
@@ -250,7 +250,7 @@ def create_debt_payoff_plan(debts: list[dict], extra_monthly: float = 0.0) -> di
                 if d["balance"] == 0:
                     freed_extra += d["min_payment"]
 
-            extra += freed_extra     # snowball / avalanche roll-over
+            extra += freed_extra
 
         return {
             "strategy": label,
@@ -276,11 +276,11 @@ def create_debt_payoff_plan(debts: list[dict], extra_monthly: float = 0.0) -> di
     }
 
 
-# ─────────────────────────────────────────────
-# 3.  AGENT DEFINITIONS
-# ─────────────────────────────────────────────
 
-# ── 3a. User Proxy (represents the human) ──
+# AGENT DEFINITIONS
+
+
+# User Proxy (represents the human) 
 user_proxy = UserProxyAgent(
     name="User",
     human_input_mode="TERMINATE",   # ask user only when conversation ends
@@ -293,7 +293,7 @@ user_proxy = UserProxyAgent(
 )
 
 
-# ── 3b. Orchestrator ──
+# Orchestrator
 orchestrator = AssistantAgent(
     name="Orchestrator",
     llm_config=LLM_CONFIG,
@@ -313,7 +313,7 @@ You are the **Financial Orchestrator**. Your job:
 )
 
 
-# ── 3c. Expense Analyst ──
+# Expense Analyst
 expense_analyst = AssistantAgent(
     name="ExpenseAnalyst",
     llm_config=LLM_CONFIG,
@@ -329,7 +329,7 @@ You are the **Expense Analyst** agent.
 )
 
 
-# ── 3d. Budget Planner ──
+# Budget Planner
 budget_planner = AssistantAgent(
     name="BudgetPlanner",
     llm_config=LLM_CONFIG,
@@ -345,7 +345,7 @@ You are the **Budget Planner** agent.
 )
 
 
-# ── 3e. Investment Advisor ──
+# Investment Advisor
 investment_advisor = AssistantAgent(
     name="InvestmentAdvisor",
     llm_config=LLM_CONFIG,
@@ -362,7 +362,7 @@ You are the **Investment Advisor** agent.
 )
 
 
-# ── 3f. Debt Manager ──
+#Debt Manager 
 debt_manager = AssistantAgent(
     name="DebtManager",
     llm_config=LLM_CONFIG,
@@ -378,7 +378,7 @@ You are the **Debt Manager** agent.
 )
 
 
-# ── 3g. Financial Coach (synthesiser) ──
+# Financial Coach (synthesiser) 
 financial_coach = AssistantAgent(
     name="FinancialCoach",
     llm_config=LLM_CONFIG,
@@ -400,9 +400,9 @@ Finish with: "FinancialCoach: plan complete."
 )
 
 
-# ─────────────────────────────────────────────
-# 4.  REGISTER TOOLS ON AGENTS
-# ─────────────────────────────────────────────
+
+# REGISTER TOOLS ON AGENTS
+
 
 # Each tool is registered on the agent that CALLS it (executor)
 # and on user_proxy so AutoGen can route execution correctly.
@@ -420,9 +420,9 @@ for agent in [expense_analyst, budget_planner, investment_advisor, debt_manager]
 user_proxy.register_function(function_map=tool_map)
 
 
-# ─────────────────────────────────────────────
-# 5.  GROUP CHAT SETUP
-# ─────────────────────────────────────────────
+
+#  GROUP CHAT SETUP
+
 
 # Speaker order is managed by the Orchestrator's system prompt.
 # allow_repeat_speaker=False keeps conversation flowing forward.
@@ -453,9 +453,9 @@ manager = GroupChatManager(
 )
 
 
-# ─────────────────────────────────────────────
-# 6.  SAMPLE FINANCIAL DATA (user profile)
-# ─────────────────────────────────────────────
+
+#  SAMPLE FINANCIAL DATA (user profile)
+
 
 SAMPLE_USER_PROFILE = {
     "name": "Alex Johnson",
@@ -490,9 +490,9 @@ SAMPLE_USER_PROFILE = {
 }
 
 
-# ─────────────────────────────────────────────
-# 7.  INITIAL MESSAGE  (triggers the pipeline)
-# ─────────────────────────────────────────────
+
+#  INITIAL MESSAGE  (triggers the pipeline)
+
 
 def build_initial_message(profile: dict) -> str:
     """Convert the user profile dict into a natural-language request."""
@@ -523,9 +523,8 @@ prioritised 30-day action plan.
 """
 
 
-# ─────────────────────────────────────────────
-# 8.  ENTRY POINT
-# ─────────────────────────────────────────────
+
+#ENTRY POINT
 
 def run_finance_advisor(profile: dict = None):
     """
